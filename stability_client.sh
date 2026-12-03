@@ -41,8 +41,11 @@ for octet in "${octets[@]}"; do
   }
 done
 
-mkdir -p "$HOME/iperf3_logs" || exit 1
-dir="$HOME/iperf3_logs/$(date -u +%F)_$name"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+RESULTS_DIR="$SCRIPT_DIR/results"
+
+mkdir -p "$RESULTS_DIR" || exit 1
+dir="$RESULTS_DIR/$(date -u +%F)_$name"
 
 mkdir "$dir" || {
   echo 'Cannot create test folder (already exists or permission denied).'
