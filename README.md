@@ -9,8 +9,18 @@ This tool evaluates network stability, throughput, latency,
 packet loss, and TCP retransmissions under different traffic
 conditions.
 
-It is designed for testing private 5G networks, wired Ethernet,
-Wi-Fi, and other IP-based networks.
+It is designed for testing:
+
+- Private 5G networks
+- Wired Ethernet
+- Wi-Fi
+- VPN and tunneling solutions
+- Multipath and redundant network solutions
+- Other IP-based networks
+
+The objective is to evaluate network reliability and
+performance under different traffic loads using a
+standardized and reproducible methodology.
 
 ## 2. Test Configuration
 
@@ -47,66 +57,172 @@ The nominal active TCP duration per phase is therefore
 Scheduled grace periods must not be classified as
 network downtime.
 
+ICMP monitoring continues throughout the entire test,
+including the grace periods between TCP phases.
+
 ## 3. Requirements
 
+### System Requirements
+
 - Linux-based server and client
-- IP connectivity between both devices
+- IPv4 connectivity between both devices
 - TCP port 5201 accessible on the server
 - ICMP traffic permitted
 - Synchronized system clocks
 - Sufficient storage for log files
+- Stable power supply
 
-Install the required packages on both devices:
+### Install Dependencies
+
+Run the following commands on both the server and client.
+
+For Ubuntu, Debian, and compatible Linux distributions:
 
 ```bash
 sudo apt update
-sudo apt install -y iperf3 iputils-ping tmux wget
+sudo apt install -y iperf3 iputils-ping tmux git
 ```
 
-## 4. Network Verification
+Verify the installation:
 
-Identify the server IP address:
+```bash
+iperf3 --version
+ping -V
+tmux -V
+git --version
+```
+
+## 4. Download the Repository
+
+Download the entire repository on both the server and client.
+
+Open a terminal and run:
+
+```bash
+cd ~
+git clone https://github.com/andrumhd/network-stability-test.git
+cd network-stability-test
+```
+
+Make both scripts executable:
+
+```bash
+chmod +x stability_server.sh stability_client.sh
+```
+
+Verify the downloaded files:
+
+```bash
+ls -lh
+```
+
+### Repository Structure
+
+```text
+network-stability-test/
+├── README.md
+├── ANALYSIS_PROMPT.md
+├── stability_server.sh
+└── stability_client.sh
+```
+
+| File | Description |
+|---|---|
+| README.md | Installation and execution guide |
+| ANALYSIS_PROMPT.md | Standardized log analysis methodology |
+| stability_server.sh | Server-side measurement script |
+| stability_client.sh | Client-side automated test script |
+
+### 4.1 Updating an Existing Installation
+
+If the repository has already been downloaded, update it
+instead of cloning it again.
+
+```bash
+cd ~/network-stability-test
+git pull
+chmod +x stability_server.sh stability_client.sh
+```
+
+Always ensure that both devices are using the intended
+script version before starting a test.
+
+To check the current Git commit:
+
+```bash
+git rev-parse --short HEAD
+```
+
+Record the commit identifier for reproducibility.
+
+If the repository is private, GitHub authentication
+is required to clone or update it.
+
+## 5. Network Verification
+
+Verify network connectivity before starting the test.
+
+### 5.1 Identify the Server IP Address
+
+On the server:
 
 ```bash
 ip -br addr
 ```
 
-From the client, verify connectivity:
+Identify the IPv4 address of the interface that will
+be used for the test.
+
+### 5.2 Verify Connectivity
+
+On the client:
 
 ```bash
 ping -c 10 SERVER_IP
 ```
 
-Verify that traffic uses the intended network interface:
+Replace SERVER_IP with the actual server IPv4 address.
+
+Example:
+
+```bash
+ping -c 10 10.254.242.74
+```
+
+### 5.3 Verify Network Routing
+
+On the client:
 
 ```bash
 ip route get SERVER_IP
 ```
 
-Replace SERVER_IP with the actual server IPv4 address.
+Verify that the traffic uses the intended network
+interface and source IP address.
 
-## 5. Running the Test
+This is particularly important when testing devices
+with multiple network interfaces, such as Ethernet,
+Wi-Fi, and 5G.
 
-Download the following scripts from this repository:
+## 6. Running the Test
 
-- stability_server.sh
-- stability_client.sh
+Always start the server before starting the client.
 
-### 5.1 Server
+### 6.1 Start the Server
 
-Make the server script executable:
+Navigate to the repository:
 
 ```bash
-chmod +x stability_server.sh
+cd ~/network-stability-test
 ```
 
-Start a tmux session:
+Create a tmux session:
 
 ```bash
 tmux new -s stability_server
 ```
 
-Run the script:
+Run the server script:
 
 ```bash
 ./stability_server.sh
@@ -114,90 +230,207 @@ Run the script:
 
 Enter a unique test name when prompted.
 
-Detach from tmux by pressing Ctrl+B, followed by D.
+Example:
 
-### 5.2 Client
-
-Make the client script executable:
-
-```bash
-chmod +x stability_client.sh
+```text
+open5gs_moso_TC78_test1
 ```
 
-Start a tmux session:
+The iperf3 server will start listening on TCP port 5201
+and automatically record the server-side measurements.
+
+Detach from tmux by pressing:
+
+```text
+Ctrl+B, followed by D
+```
+
+The server will continue running in the background.
+
+### 6.2 Start the Client
+
+Navigate to the repository:
+
+```bash
+cd ~/network-stability-test
+```
+
+Create a tmux session:
 
 ```bash
 tmux new -s stability_client
 ```
 
-Run the script:
+Run the client script:
 
 ```bash
 ./stability_client.sh
 ```
 
-Enter:
+Enter the following information when prompted:
 
 - The same test name used on the server
 - The server IPv4 address
 
-Detach from tmux by pressing Ctrl+B, followed by D.
+Example:
 
-The test will run automatically.
+```text
+Test name: open5gs_moso_TC78_test1
+Server IPv4 address: 10.254.242.74
+```
 
-## 6. Monitoring
+The client will automatically execute all four TCP phases
+and continuous ICMP monitoring.
 
-Reconnect to the server session:
+Detach from tmux by pressing:
+
+```text
+Ctrl+B, followed by D
+```
+
+The test will continue running in the background.
+
+## 7. Monitoring the Test
+
+### 7.1 Monitor the Server
+
+Reconnect to the server tmux session:
 
 ```bash
 tmux attach -t stability_server
 ```
 
-Reconnect to the client session:
+### 7.2 Monitor the Client
+
+Reconnect to the client tmux session:
 
 ```bash
 tmux attach -t stability_client
 ```
 
-Detaching from tmux does not stop the test.
+The client session displays the current test phase
+and execution status.
 
-Do not shut down, suspend, or restart either device
-during the test.
+### 7.3 Monitor the Log Files
 
-## 7. Test Completion
+List available test directories:
+
+```bash
+ls -lh ~/iperf3_logs/
+```
+
+Monitor the test summary:
+
+```bash
+tail -f ~/iperf3_logs/YYYY-MM-DD_TESTNAME/test_summary.log
+```
+
+Monitor ICMP measurements:
+
+```bash
+tail -f ~/iperf3_logs/YYYY-MM-DD_TESTNAME/icmp.log
+```
+
+Monitor a TCP measurement:
+
+```bash
+tail -f ~/iperf3_logs/YYYY-MM-DD_TESTNAME/client_UL_limited.log
+```
+
+Replace YYYY-MM-DD_TESTNAME with the actual test directory.
+
+Press Ctrl+C to stop monitoring a log file with tail.
+This does not stop the measurement itself.
+
+### 7.4 Important
+
+- Detaching from tmux does not stop the test.
+- Disconnecting an SSH session does not stop the test
+  while the tmux session remains active.
+- Do not shut down, suspend, or restart either device.
+- Do not modify the network configuration during the test
+  unless this is part of the planned test scenario.
+
+## 8. Test Completion
 
 The client script automatically finishes after the
-scheduled test duration.
+scheduled test duration under normal operating conditions.
 
-After the client has completed, reconnect to the server
-tmux session and press Ctrl+C to stop the iperf3 server.
+Reconnect to the client session to verify completion:
 
-## 8. Output Files
+```bash
+tmux attach -t stability_client
+```
 
-Logs are stored in the following directory on each device:
+If the tmux session is no longer available, check
+the test_summary.log file directly.
+
+After the client has completed, reconnect to the
+server session:
+
+```bash
+tmux attach -t stability_server
+```
+
+Press Ctrl+C to stop the iperf3 server.
+
+Do not stop the server before the client has completed
+all four TCP phases.
+
+## 9. Output Files
+
+Logs are automatically stored in the following directory
+on each device:
 
 ```text
 ~/iperf3_logs/YYYY-MM-DD_TESTNAME/
 ```
 
-The directory date is based on UTC.
+The directory date is based on UTC at script startup.
 
-### Server
+If the server and client are started on different UTC dates,
+their directory dates may differ.
 
-- server.log
+### 9.1 Server Output
 
-### Client
+```text
+server.log
+```
 
-- client_UL_limited.log
-- client_UL_unlimited.log
-- client_DL_limited.log
-- client_DL_unlimited.log
-- icmp.log
-- test_summary.log
+### 9.2 Client Output
 
-Collect all seven files for subsequent analysis.
+```text
+client_UL_limited.log
+client_UL_unlimited.log
+client_DL_limited.log
+client_DL_unlimited.log
+icmp.log
+test_summary.log
+```
 
-## 9. Exit Status
+### 9.3 Complete Test Dataset
+
+Collect all seven files from the server and client.
+
+```text
+YYYY-MM-DD_TESTNAME/
+├── server.log
+├── client_UL_limited.log
+├── client_UL_unlimited.log
+├── client_DL_limited.log
+├── client_DL_unlimited.log
+├── icmp.log
+└── test_summary.log
+```
+
+Keep the original filenames unchanged.
+
+Store each test dataset in a separate directory.
+
+The scripts will not overwrite an existing test directory.
+Use a unique test name for every test run.
+
+## 10. Exit Status and Error Handling
 
 The test summary records the exit status of each TCP phase.
 
@@ -209,14 +442,36 @@ The test summary records the exit status of each TCP phase.
 | Other | Unexpected termination |
 
 An unsuccessful TCP phase is not automatically restarted.
-The script waits for the next scheduled phase boundary.
+
+If a TCP phase terminates prematurely, the script waits
+for the next scheduled phase boundary.
 
 ICMP monitoring runs independently of the TCP phases.
 
-## 10. Short Validation Test
+A successful TCP phase should contain:
+
+- The expected measurement intervals
+- Final sender statistics
+- Final receiver statistics
+- Normal completion with exit code 0
+
+An incomplete phase must be identified during analysis.
+
+Missing measurements must not automatically be
+classified as confirmed network downtime.
+
+## 11. Short Validation Test
 
 Before running a full 24-hour test on a new setup,
 a shortened functional test is recommended.
+
+Start the server normally using the server script.
+
+On the client, navigate to the repository:
+
+```bash
+cd ~/network-stability-test
+```
 
 Create a temporary copy of the client script:
 
@@ -231,6 +486,18 @@ sed -i 's/^PHASE_DURATION=21600$/PHASE_DURATION=60/' \
   stability_client_validation.sh
 ```
 
+Verify the modified configuration:
+
+```bash
+grep '^PHASE_DURATION=' stability_client_validation.sh
+```
+
+The expected output is:
+
+```text
+PHASE_DURATION=60
+```
+
 Run the validation script:
 
 ```bash
@@ -239,46 +506,192 @@ bash stability_client_validation.sh
 
 This produces:
 
-- Four 60-second phase windows
-- 50 seconds of nominal TCP traffic per phase
-- 10-second grace period per phase
-- Four minutes of continuous ICMP monitoring
+| Parameter | Validation configuration |
+|---|---|
+| Total duration | 4 minutes |
+| Number of TCP phases | 4 |
+| Scheduled duration per phase | 60 seconds |
+| Nominal TCP duration per phase | 50 seconds |
+| Grace period per phase | 10 seconds |
+| ICMP duration | 4 minutes |
 
 Use a unique test name for the validation test.
 
-All four TCP phases should return exit code 0
-and contain final sender and receiver statistics.
+### Validation Checklist
 
-## 11. Analysis
+- All four TCP phases are executed.
+- All four TCP phases return exit code 0.
+- Final sender and receiver statistics are available.
+- ICMP monitoring completes.
+- Final ICMP statistics are available.
+- All seven expected log files are generated.
+- Phase scheduling is correct.
 
-The collected logs can be used to evaluate:
+After validation, use the original stability_client.sh
+for the full 24-hour test.
 
-- Average, minimum, maximum, and P5 throughput
-- TCP downtime and interruption duration
+The original client script remains unchanged.
+
+## 12. Custom Test Configuration
+
+The main test parameters are defined at the beginning
+of stability_client.sh.
+
+```bash
+PHASE_DURATION=21600
+TOTAL_DURATION=$((4 * PHASE_DURATION))
+GRACE_PERIOD=10
+TCP_INTERVAL=1
+ICMP_INTERVAL=0.2
+LIMITED_BITRATE=12M
+PORT=5201
+```
+
+| Parameter | Description |
+|---|---|
+| PHASE_DURATION | Scheduled duration of each TCP phase in seconds |
+| TOTAL_DURATION | Total scheduled duration of all four phases |
+| GRACE_PERIOD | Reserved time for graceful TCP termination |
+| TCP_INTERVAL | TCP reporting interval in seconds |
+| ICMP_INTERVAL | ICMP reporting interval in seconds |
+| LIMITED_BITRATE | Target bitrate for limited TCP phases |
+| PORT | iperf3 server port |
+
+The total test duration is automatically calculated
+from the phase duration.
+
+If the TCP port is changed, update the server script
+and firewall configuration accordingly.
+
+Use the default configuration for standardized
+comparison tests.
+
+Document all configuration changes when performing
+custom tests.
+
+## 13. Analysis and Reporting
+
+The scripts collect raw measurement data.
+
+Analysis and report generation are performed separately
+using the standardized methodology defined in:
+
+[ANALYSIS_PROMPT.md](ANALYSIS_PROMPT.md)
+
+### 13.1 Analysis Procedure
+
+1. Collect all seven log files.
+2. Open ANALYSIS_PROMPT.md.
+3. Copy the complete analysis prompt into an AI analysis tool
+   that supports file uploads and data processing.
+4. Provide the test setup information.
+5. Upload all seven log files.
+6. Generate and verify the analysis deliverables.
+
+Only upload logs to external analysis tools if permitted
+by the applicable data protection and company policies.
+
+### 13.2 Test Setup Information
+
+Provide the following information with each test,
+where applicable:
+
+- Test name
+- Network type
+- Core
+- gNB
+- UE
+- Server
+- Client
+- Hardware and software versions
+- Network topology
+- Script version or Git commit identifier
+- Setup remarks
+
+### 13.3 Analysis Metrics
+
+The standardized analysis includes:
+
+#### TCP
+
+- Average throughput
+- Minimum and maximum throughput
+- P5 throughput
+- Measurement coverage
+- Time below the limited-throughput threshold
+- Confirmed TCP downtime
+- Number and duration of downtime events
 - TCP retransmissions
-- ICMP packet loss
-- Average, median, P95, and P99 latency
-- Latency under network saturation
-- Test completion and log integrity
+- TCP retransmissions per hour
+- TCP retransmissions per GB
 
-Missing measurements must be distinguished from
-confirmed zero-throughput intervals.
+#### ICMP
 
-## 12. Important Notes
+- Packets transmitted and received
+- Packet loss
+- Average, minimum, and maximum RTT
+- Median RTT
+- P95 and P99 RTT
+- RTT standard deviation
+- Number of packet loss events
+- Estimated longest interruption
+- Latency under different traffic conditions
+
+### 13.4 Expected Analysis Deliverables
+
+| Deliverable | Format |
+|---|---|
+| Uplink stability graph | PNG |
+| Downlink stability graph | PNG |
+| ICMP stability graph | PNG |
+| Standardized test results | XLSX |
+| Brief test summary | Text |
+
+The Excel results contain one data row per test,
+allowing multiple test results to be consolidated
+into a master comparison spreadsheet.
+
+### 13.5 Analysis Principles
+
+- Use receiver-side data for throughput calculations.
+- Use sender-side data for TCP retransmissions.
+- Distinguish missing measurements from confirmed zero throughput.
+- Exclude scheduled grace periods from downtime calculations.
+- Do not interpret TCP retransmissions as direct packet loss.
+- Do not interpret outstanding ICMP replies as confirmed packet loss.
+- Clearly identify incomplete tests and data integrity issues.
+- Do not substitute unavailable measurements with zero.
+- Do not assign an overall pass/fail rating.
+
+Refer to ANALYSIS_PROMPT.md for the complete methodology,
+calculation rules, graph specifications, and Excel structure.
+
+## 14. Important Notes
 
 - Unlimited TCP traffic may saturate the network.
 - Run tests in a controlled environment where possible.
-- Use the same configuration for comparable test results.
-- Record the network topology, hardware, software versions,
-  and relevant configuration separately.
-- The scripts collect raw measurements. Analysis and
-  report generation are performed separately.
+- Ensure sufficient storage is available on both devices.
+- Use synchronized system clocks for accurate log correlation.
+- Use the same test configuration for comparable results.
+- Record all relevant hardware and software configurations.
+- Document intentional network changes during the test.
+- Use unique test names to prevent directory conflicts.
+- Keep the original raw logs for future verification.
+- Do not publish confidential network information or test logs
+  in a public repository.
 
-## 13. Validation Status
+## 15. Validation Status
 
-- Four-minute functional test: Verified
-- Four-phase scheduling: Verified
-- Graceful iperf3 termination: Verified
-- Final TCP statistics: Generated
-- Continuous ICMP monitoring: Verified
-- Full 24-hour test with the updated script: Pending
+| Validation | Status |
+|---|---|
+| Four-minute functional test | Verified |
+| Four-phase scheduling | Verified |
+| Graceful iperf3 termination | Verified |
+| Final TCP statistics | Verified |
+| Continuous ICMP monitoring | Verified |
+| Log file generation | Verified |
+| Full 24-hour test with updated script | Pending |
+
+The shortened functional test has been completed successfully.
+
+Full-duration validation of the updated script is still pending.
