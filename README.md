@@ -677,9 +677,7 @@ The standardized analysis includes:
 | Standardized test results | XLSX |
 | Brief test summary | Text |
 
-The Excel results contain one data row per test,
-allowing multiple test results to be consolidated
-into a master comparison spreadsheet.
+The Excel results use a standardized vertical format, with one parameter per row and one results column per test. This allows multiple test results to be consolidated into a master comparison spreadsheet for side-by-side comparison.
 
 ### 13.5 Analysis Principles
 
