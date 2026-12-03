@@ -416,7 +416,110 @@ Do not include separate Excel rows for actual duration, packets transmitted, pac
 
 Maintain identical row positions for every test, including unavailable measurements. Do not insert or remove rows based on individual test findings. Verify that the workbook contains exactly two columns and 122 rows and that Column B can be copied into the next available column of the master comparison spreadsheet without rearrangement.
 
-## 13. Deliverable 5 — Brief Test Summary
+## 13. Deliverable 5 — Network Stability Report (.pdf)
+
+Generate a standalone PDF report documenting the test setup, measurement results, graphs, and key findings. The report must be understandable without access to the original chat conversation.
+
+### 13.1 Report Structure
+
+#### Test Setup
+
+- Test name and date
+- Network type
+- Core, gNB, and UE
+- Server and client
+- Setup remarks
+- Test configuration
+
+#### Executive Summary
+
+Provide a concise overview of network stability, highlighting the most important findings.
+
+#### Test Execution
+
+- Planned and actual test duration
+- Completion status of all four TCP phases
+- ICMP completion status
+- Deviations from the standard test configuration
+- Data integrity issues
+
+#### TCP Performance
+
+Provide a comparison table covering all four TCP phases, including:
+
+- Average throughput (Mbps)
+- Minimum throughput (Mbps)
+- Maximum throughput (Mbps)
+- P5 throughput (Mbps)
+- Downtime (%)
+- Longest downtime event (s)
+- Total TCP retransmissions
+- TCP retransmissions per hour
+- TCP retransmissions per GB
+
+#### ICMP Performance
+
+Provide a comparison table covering the overall test and each of the four TCP phase windows, including:
+
+- Average RTT (ms)
+- Median RTT (ms)
+- P95 RTT (ms)
+- P99 RTT (ms)
+- Maximum RTT (ms)
+- Packet loss (%)
+- Estimated longest interruption (s)
+
+#### Stability Graphs
+
+Embed all three generated stability graphs:
+
+- Uplink stability graph
+- Downlink stability graph
+- ICMP stability graph
+
+Provide a brief explanation and interpretation of each graph. Use the original generated graphs without modifying their axis ranges or measurement values.
+
+#### Key Observations
+
+Describe overall connection stability, significant throughput degradation, confirmed interruptions, TCP retransmission patterns, latency changes under different traffic conditions, differences between uplink and downlink, and client/server measurement discrepancies.
+
+#### Measurement Limitations
+
+Document missing measurements, incomplete phases, data integrity issues, and other limitations that may affect the interpretation of the results.
+
+#### Conclusion
+
+Provide a concise overall assessment of the measured network stability and performance. Do not assign an overall pass/fail rating.
+
+### 13.2 PDF Formatting Requirements
+
+- A4 page format
+- Professional technical report layout with a white background
+- Consistent formatting across test runs
+- Clear section headings
+- German number formatting
+- Page numbers and test name in the page footer
+- High-resolution graphs with readable labels
+- Landscape pages where necessary for wide graphs
+- Tables must not be clipped or overlap page boundaries
+- Approximately 5–8 pages, depending on the findings; prioritize readability over a fixed page count
+- Avoid unnecessary repetition and empty pages
+
+### 13.3 Report Accuracy
+
+All numerical results must be consistent with the generated Excel workbook and stability graphs.
+
+Clearly distinguish measured observations from possible explanations. Do not speculate about root causes without supporting evidence.
+
+Do not fabricate measurements or substitute unavailable values with zero. Clearly identify estimated interruption durations as estimates.
+
+Verify the PDF content and rendered page layout before delivery.
+
+### 13.4 Filename
+
+Use `stability_report_TESTNAME.pdf`, replacing TESTNAME with the actual test name.
+
+## 14. Deliverable 6 — Brief Test Summary
 
 Provide a concise summary directly in the chat.
 
@@ -467,7 +570,7 @@ Clearly distinguish measured observations from possible explanations.
 
 Do not speculate about root causes without supporting evidence.
 
-## 14. Final Output
+## 15. Final Output
 
 Provide:
 
@@ -475,11 +578,14 @@ Provide:
 2. Downlink stability graph (.png)
 3. ICMP stability graph (.png)
 4. Standardized Excel results (.xlsx)
-5. Brief test summary in the chat
+5. Network stability report (.pdf)
+6. Brief test summary in the chat
 
 Use the test name in all generated filenames.
 
 Verify all generated files before delivery.
+
+Ensure that the Excel workbook, stability graphs, PDF report, and chat summary are consistent with one another.
 
 Do not fabricate measurements, silently correct inconsistent data, or substitute missing values with zero.
 
