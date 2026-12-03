@@ -296,11 +296,23 @@ For incomplete tests, retain the scheduled X-axis range and visibly distinguish 
 
 ## 12. Deliverable 4 — Standardized Excel Results (.xlsx)
 
-Generate one Excel workbook containing exactly one data row per test.
+Generate one Excel workbook with a single worksheet in vertical format.
 
-Use a consistent column structure and column order to allow results from multiple tests to be consolidated into a master comparison spreadsheet.
+### 12.1 Excel Structure
 
-### General Information
+- Column A: Parameter names and category headings.
+- Column B: Results of the current test.
+- Row 1: Parameter | Test name (use the actual test name as the second header).
+- One parameter per row and one results column per test.
+- Use exactly 110 parameter rows, 11 category heading rows, and one header row (122 rows in total).
+- Leave the results cell of each category heading blank.
+- Do not merge cells, insert blank separator rows, or add additional parameters.
+- Preserve the exact category order, parameter names, units, and row positions across all tests.
+- The entire results column must be directly copyable into a master comparison spreadsheet.
+
+### 12.2 SETUP
+
+Include the following parameters in this exact order:
 
 - Test name
 - Test date
@@ -311,45 +323,64 @@ Use a consistent column structure and column order to allow results from multipl
 - Server
 - Client
 - Setup remarks
+
+Leave unavailable setup information blank.
+
+### 12.3 SUMMARY AND GRAPH
+
+Include the following parameters in this exact order:
+
 - Planned duration (h)
 - Actual duration (h)
-- Completion status
+- Overall completion status
 - Data integrity remarks
+- Brief stability summary
+- Uplink stability graph
+- Downlink stability graph
+- ICMP stability graph
 
-### TCP Results
+Limit the stability summary to five sentences. For graph parameters, provide the corresponding PNG filenames and relative hyperlinks where supported. Do not assign an overall pass/fail rating.
 
-Create the following column group separately for UL Limited, UL Unlimited, DL Limited, and DL Unlimited.
+### 12.4 TCP Results
+
+Create four separate categories in this exact order:
+
+1. UL_LIMITED
+2. UL_UNLIMITED
+3. DL_LIMITED
+4. DL_UNLIMITED
+
+Each category must contain the following parameters in this exact order:
 
 - Actual duration (h)
-- Completion status
-- Exit code
-- Measurement coverage (%)
 - Average throughput (Mbps)
 - Minimum throughput (Mbps)
 - Maximum throughput (Mbps)
 - P5 throughput (Mbps)
-- Received data (GB)
 - Time below 10 Mbps (s)
 - Time below 10 Mbps (%)
-- Total downtime (s)
 - Downtime (%)
-- Number of downtime events
 - Longest downtime event (s)
 - Total TCP retransmissions
 - TCP retransmissions per hour
 - TCP retransmissions per GB
-- Unexpected termination
 
-Leave the below-threshold fields blank for unlimited phases.
+For unlimited phases, retain both below-threshold rows but leave their values blank.
 
-### ICMP Results
+Do not include separate Excel rows for completion status, exit code, measurement coverage, received data, total downtime (s), number of downtime events, or unexpected termination. Continue evaluating these internally where required for calculations, data validation, graphs, and the written summary.
 
-Create the following column group for the overall test and each of the four TCP phase windows.
+### 12.5 ICMP Results
 
-- Actual duration (h)
-- Packets transmitted
-- Packets received
-- Packets lost
+Create five separate categories in this exact order:
+
+1. ICMP_OVERALL
+2. ICMP_UL_LIMITED
+3. ICMP_UL_UNLIMITED
+4. ICMP_DL_LIMITED
+5. ICMP_DL_UNLIMITED
+
+Each category must contain the following parameters in this exact order:
+
 - Packet loss (%)
 - Minimum RTT (ms)
 - Average RTT (ms)
@@ -357,22 +388,33 @@ Create the following column group for the overall test and each of the four TCP 
 - P95 RTT (ms)
 - P99 RTT (ms)
 - Maximum RTT (ms)
-- RTT standard deviation (ms)
-- Number of packet loss events
 - Longest consecutive missing-reply sequence
 - Estimated longest interruption (s)
 
-### Excel Formatting Requirements
+Do not include separate Excel rows for actual duration, packets transmitted, packets received, packets lost, RTT standard deviation, or number of packet loss events. Continue evaluating these internally where required for accurate calculations and data validation.
 
+### 12.6 Excel Formatting Requirements
+
+- Use bold, visually distinct category headings and consistent formatting.
+- Freeze Column A and the top header row (freeze at B2).
+- Use sufficient column widths and wrap text for setup remarks, data integrity remarks, and the stability summary.
 - Store numerical measurements as numeric cells, not text.
-- Use appropriate number formats and units.
-- Use consistent precision across all test runs.
-- Freeze header rows and identification columns.
-- Enable filtering.
-- Visually distinguish the TCP and ICMP column groups.
+- Use German number formatting where supported.
+- Display throughput values with two decimal places.
+- Display RTT values with three decimal places.
+- Display percentages with four decimal places; store percentages as fractions with an Excel percentage number format (for example, 0.0001 displays as 0.0100%).
+- Display durations in hours with four decimal places.
+- Display durations in seconds with two decimal places.
+- Display missing-reply sequence lengths and total retransmission counts as integers.
+- Display normalized retransmission metrics with two decimal places.
+- Preserve full underlying numerical precision.
 - Leave unavailable or inconclusive measurements blank.
 - Use zero only when zero has been confirmed.
 - Do not assign pass/fail ratings.
+
+### 12.7 Compatibility Requirements
+
+Maintain identical row positions for every test, including unavailable measurements. Do not insert or remove rows based on individual test findings. Verify that the workbook contains exactly two columns and 122 rows and that Column B can be copied into the next available column of the master comparison spreadsheet without rearrangement.
 
 ## 13. Deliverable 5 — Brief Test Summary
 
