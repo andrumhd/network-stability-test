@@ -459,20 +459,6 @@ This excludes untracked local results and temporary validation scripts
 from normal Git operations. It does not remove files already tracked by Git.
 Do not force-add measurement logs or publish confidential results.
 
-### 9.5 Migrating Existing Results (Optional)
-
-If previous tests are stored in the old `~/iperf3_logs/` directory,
-stop any active tests before migrating them. Run on each device:
-
-```bash
-mkdir -p ~/network-stability-test/results
-mv -n ~/iperf3_logs/* ~/network-stability-test/results/
-```
-
-Skip this step if the old directory does not exist or is empty.
-The command does not overwrite existing destination entries. Check for
-remaining files in the old directory and resolve any name conflicts manually.
-
 ## 10. Exit Status and Error Handling
 
 The test summary records the exit status of each TCP phase.
@@ -723,21 +709,3 @@ calculation rules, graph specifications, and Excel structure.
 - Keep the original raw logs for future verification.
 - Do not publish confidential network information or test logs
   in a public repository.
-
-## 15. Validation Status
-
-| Validation | Status |
-|---|---|
-| Four-minute functional test | Verified |
-| Four-phase scheduling | Verified |
-| Graceful iperf3 termination | Verified |
-| Final TCP statistics | Verified |
-| Continuous ICMP monitoring | Verified |
-| Log file generation (previous output directory) | Verified |
-| New results directory and Git exclusion | Pending |
-| Full 24-hour test with updated script | Pending |
-
-The shortened functional test has been completed successfully.
-
-Validation of the new results directory and Git exclusion, as well as
-full-duration validation of the updated script, is still pending.
