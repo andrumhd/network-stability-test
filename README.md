@@ -113,7 +113,7 @@ chmod +x stability_server.sh stability_client.sh
 Verify the downloaded files:
 
 ```bash
-ls -lh
+ls -lha
 ```
 
 ### Repository Structure
@@ -123,7 +123,9 @@ network-stability-test/
 ├── README.md
 ├── ANALYSIS_PROMPT.md
 ├── stability_server.sh
-└── stability_client.sh
+├── stability_client.sh
+├── .gitignore
+└── results/
 ```
 
 | File | Description |
@@ -132,6 +134,11 @@ network-stability-test/
 | ANALYSIS_PROMPT.md | Standardized log analysis methodology |
 | stability_server.sh | Server-side measurement script |
 | stability_client.sh | Client-side automated test script |
+| .gitignore | Excludes local results and temporary validation scripts from Git |
+| results/ | Local measurement logs, created automatically when a test starts |
+
+The results directory is not part of the tracked repository. It is
+created beside the scripts on each device when a test starts.
 
 ### 4.1 Updating an Existing Installation
 
@@ -316,25 +323,25 @@ and execution status.
 List available test directories:
 
 ```bash
-ls -lh ~/iperf3_logs/
+ls -lh ~/network-stability-test/results/
 ```
 
 Monitor the test summary:
 
 ```bash
-tail -f ~/iperf3_logs/YYYY-MM-DD_TESTNAME/test_summary.log
+tail -f ~/network-stability-test/results/YYYY-MM-DD_TESTNAME/test_summary.log
 ```
 
 Monitor ICMP measurements:
 
 ```bash
-tail -f ~/iperf3_logs/YYYY-MM-DD_TESTNAME/icmp.log
+tail -f ~/network-stability-test/results/YYYY-MM-DD_TESTNAME/icmp.log
 ```
 
 Monitor a TCP measurement:
 
 ```bash
-tail -f ~/iperf3_logs/YYYY-MM-DD_TESTNAME/client_UL_limited.log
+tail -f ~/network-stability-test/results/YYYY-MM-DD_TESTNAME/client_UL_limited.log
 ```
 
 Replace YYYY-MM-DD_TESTNAME with the actual test directory.
@@ -383,8 +390,12 @@ Logs are automatically stored in the following directory
 on each device:
 
 ```text
-~/iperf3_logs/YYYY-MM-DD_TESTNAME/
+~/network-stability-test/results/YYYY-MM-DD_TESTNAME/
 ```
+
+The results directory is created automatically beside the scripts,
+regardless of the current working directory. The path above assumes
+the repository was cloned into the home directory.
 
 The directory date is based on UTC at script startup.
 
@@ -423,12 +434,44 @@ YYYY-MM-DD_TESTNAME/
 └── test_summary.log
 ```
 
-Keep the original filenames unchanged.
+Keep the original filenames unchanged. The server and client each
+create their own local test directory. Combine copies of the logs
+into one dataset for analysis; do not overwrite the original logs.
+
+If both scripts run from the same repository on the same machine,
+use separate repository copies to avoid a test-directory collision.
 
 Store each test dataset in a separate directory.
 
 The scripts will not overwrite an existing test directory.
 Use a unique test name for every test run.
+
+### 9.4 Local Results and Git Protection
+
+The repository must contain a `.gitignore` file with:
+
+```gitignore
+/results/
+/stability_client_validation.sh
+```
+
+This excludes untracked local results and temporary validation scripts
+from normal Git operations. It does not remove files already tracked by Git.
+Do not force-add measurement logs or publish confidential results.
+
+### 9.5 Migrating Existing Results (Optional)
+
+If previous tests are stored in the old `~/iperf3_logs/` directory,
+stop any active tests before migrating them. Run on each device:
+
+```bash
+mkdir -p ~/network-stability-test/results
+mv -n ~/iperf3_logs/* ~/network-stability-test/results/
+```
+
+Skip this step if the old directory does not exist or is empty.
+The command does not overwrite existing destination entries. Check for
+remaining files in the old directory and resolve any name conflicts manually.
 
 ## 10. Exit Status and Error Handling
 
@@ -524,7 +567,8 @@ Use a unique test name for the validation test.
 - Final sender and receiver statistics are available.
 - ICMP monitoring completes.
 - Final ICMP statistics are available.
-- All seven expected log files are generated.
+- All seven expected log files are generated in the local results directories.
+- Git ignores the results directory (`git check-ignore results/`).
 - Phase scheduling is correct.
 
 After validation, use the original stability_client.sh
@@ -689,9 +733,11 @@ calculation rules, graph specifications, and Excel structure.
 | Graceful iperf3 termination | Verified |
 | Final TCP statistics | Verified |
 | Continuous ICMP monitoring | Verified |
-| Log file generation | Verified |
+| Log file generation (previous output directory) | Verified |
+| New results directory and Git exclusion | Pending |
 | Full 24-hour test with updated script | Pending |
 
 The shortened functional test has been completed successfully.
 
-Full-duration validation of the updated script is still pending.
+Validation of the new results directory and Git exclusion, as well as
+full-duration validation of the updated script, is still pending.
